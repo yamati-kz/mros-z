@@ -1,5 +1,5 @@
 /*
- * cpp_check: C++17 の土台の確認 (#13 Issue A)
+ * cpp_check: C++17 の土台の確認 (mrosz-test#13 Issue A)
  * std::string / std::shared_ptr / std::function / std::chrono / std::vector が
  * H743 上で動くこと、およびそのときの Flash / RAM を調べる。
  */

@@ -2,7 +2,7 @@
 
 [← README に戻る](../README.md)
 
-## Executor（#16）
+## Executor（mrosz-test#16）
 
 `SingleThreadedExecutor` 相当の API に対応した。ROS 2 の書き方と同じ。
 

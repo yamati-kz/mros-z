@@ -1,4 +1,4 @@
-# NUCLEO-H743ZI2 を使うときの時計のずれ（#20）
+# NUCLEO-H743ZI2 を使うときの時計のずれ（mrosz-test#20）
 
 [← README に戻る](../README.md)
 

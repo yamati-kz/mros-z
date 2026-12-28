@@ -1,4 +1,4 @@
-/* rclcpp 互換: Executor の入口のヘッダ (#16) */
+/* rclcpp 互換: Executor の入口のヘッダ (mrosz-test#16) */
 #ifndef RCLCPP_EXECUTORS_HPP_
 #define RCLCPP_EXECUTORS_HPP_
 

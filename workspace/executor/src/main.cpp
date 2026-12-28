@@ -1,5 +1,5 @@
 /*
- * executor: SingleThreadedExecutor で、タイマ・Publisher・Subscription を 1 つのスレッドで動かす (#16)
+ * executor: SingleThreadedExecutor で、タイマ・Publisher・Subscription を 1 つのスレッドで動かす (mrosz-test#16)
  * ROS 2 の examples の executors と同じ書き方（executor.add_node → executor.spin）。
  *
  *   /chatter に 1 秒ごとに String を publish（タイマ）

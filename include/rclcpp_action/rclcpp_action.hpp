@@ -1,6 +1,6 @@
 /*
- * rclcpp_action 互換: Action Server (#17: Goal → Feedback → Result、Cancel)
- * Action Client (#29) は rclcpp_action/client.hpp（このヘッダから include する）。
+ * rclcpp_action 互換: Action Server (mrosz-test#17: Goal → Feedback → Result、Cancel)
+ * Action Client (mrosz-test#29) は rclcpp_action/client.hpp（このヘッダから include する）。
  *
  * ROS 2 の Action は、3 つの Service と 2 つの Topic でできている（<name>/_action/ の下）。
  *   send_goal / cancel_goal / get_result、feedback / status
@@ -8,7 +8,7 @@
  *
  * スレッド: 受信は zenoh のスレッドでキューに積むだけで、コールバックは spin を呼んだ
  * スレッドで実行する。ServerGoalHandle の publish_feedback / succeed / abort / canceled は、
- * 別のスレッド（std::thread、#30）からも呼べる。Goal の状態は state_ のロックで守り、
+ * 別のスレッド（std::thread、mrosz-test#30）からも呼べる。Goal の状態は state_ のロックで守り、
  * ロックを持ったままユーザのコールバックは呼ばない。
  *
  * 今の制限:
@@ -664,7 +664,7 @@ create_server(NodeT &&node, const std::string &name,
 }
 
 /*
- * rclcpp の 4 つの node interface を渡す形（公式サンプル member_functions.cpp の書き方、#30）。
+ * rclcpp の 4 つの node interface を渡す形（公式サンプル member_functions.cpp の書き方、mrosz-test#30）。
  * mros-z では、どれもノード自身なので、waitables だけを使う。
  */
 template <typename ActionT, typename BaseT, typename ClockT, typename LoggingT, typename WaitablesT>

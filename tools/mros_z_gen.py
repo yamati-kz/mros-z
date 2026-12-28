@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-mros-z のメッセージ型の生成 (#msg-types, #10)
+mros-z のメッセージ型の生成 (#msg-types, mrosz-test#10)
 
 .msg から、C++ のヘッダ include/<pkg>/msg/<snake_name>.hpp を生成する。
 ヘッダには、構造体、定数、CDR の変換 (mros_z::cdr::Codec)、型名と型ハッシュ (mros_z::Info) が入る。
@@ -10,7 +10,7 @@ mros-z のメッセージ型の生成 (#msg-types, #10)
   （default 値と定数は含めない。json.dumps は既定の区切りのまま）
   確認済み: std_msgs/msg/String が ROS 2 の値 (RIHS01_df668c74...) と一致する。
 
-.action（interfaces/actions/<pkg>/action/<Name>.action、#17）からは、include/<pkg>/action/<snake_name>.hpp を生成する。
+.action（interfaces/actions/<pkg>/action/<Name>.action、mrosz-test#17）からは、include/<pkg>/action/<snake_name>.hpp を生成する。
 Goal / Result / Feedback の構造体と、SendGoal / GetResult / FeedbackMessage の型名と型ハッシュが入る。
 
 対応する .msg の記法:

@@ -1,4 +1,4 @@
-/* rclcpp 互換: 入口のヘッダ (#13 B) */
+/* rclcpp 互換: 入口のヘッダ (mrosz-test#13 B) */
 #ifndef RCLCPP_RCLCPP_HPP_
 #define RCLCPP_RCLCPP_HPP_
 

@@ -1,5 +1,5 @@
 /*
- * rclcpp 互換: SingleThreadedExecutor (#16)
+ * rclcpp 互換: SingleThreadedExecutor (mrosz-test#16)
  * すべてのコールバックを、spin を呼んだ 1 つのスレッドで、順に実行する。
  */
 #ifndef RCLCPP_EXECUTORS_SINGLE_THREADED_EXECUTOR_HPP_

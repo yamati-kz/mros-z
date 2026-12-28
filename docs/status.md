@@ -33,7 +33,7 @@
 | `multi_threaded_executor` | `host/check_executor.py` で約 40 秒 | 欠落 0、受信間隔は最大 101 ms、`/work` は 2 つ同時に動作 | 欠落 0、受信間隔は最大 121 ms、`/work` は 2 つ同時に動作 |
 | `qos` | `host/check_qos.py` と、ボードが受けた `/config` | すべて合格 | すべて合格 |
 
-- 注: H743 の `client_add_two_ints` は、最初の試験で、最初の 2 回の呼び出しが失敗した（その後の 48 回は成功）。このとき本物の Server はまだ起動しておらず、直前まで ESP32-S3 で動いていた同じ名前の Server がルータに残っていたとみられる（[#49](https://github.com/yamati-kz/mrosz-test/issues/49)）。残っていない状態でやり直すと、Server の起動を待ってから、32 回とも成功した
+- 注: H743 の `client_add_two_ints` は、最初の試験で、最初の 2 回の呼び出しが失敗した（その後の 48 回は成功）。このとき本物の Server はまだ起動しておらず、直前まで ESP32-S3 で動いていた同じ名前の Server がルータに残っていたとみられる（[mrosz-test#49](https://github.com/yamati-kz/mrosz-test/issues/49)）。残っていない状態でやり直すと、Server の起動を待ってから、32 回とも成功した
 - `service_add_two_ints` と `parameter_cpp` では、短い間に続けて呼んだため、ボードのログの一部が捨てられた（`messages dropped`）。合否は orin 側の結果で判定した
 
 ### 残りのサンプル（`main` の `e06d303`）
@@ -71,7 +71,7 @@
 | 公式サンプル | ROS 2 公式の talker、listener、Action Server 2 種を、無修正でビルド | [rclcpp-compat](rclcpp-compat.md) |
 | 接続 | 下の「つなぎ方」の形 | [connection](connection.md) |
 | 軽量化 | 使う機能を `CONFIG_MROS_Z_*` で選ぶ。下の「サイズ」 | [footprint](footprint.md) |
-| CI | ホストテストと、サンプルのビルド（`pub_image` を除く） | [CI](../README.md#ci8) |
+| CI | ホストテストと、サンプルのビルド（`pub_image` を除く） | [CI](../README.md#ci) |
 
 ## つなぎ方
 
@@ -87,7 +87,7 @@
 
 ## サイズ
 
-使う機能だけをリンクし、IPv6 と DNS のリゾルバを外して減らした（#67）。
+使う機能だけをリンクし、IPv6 と DNS のリゾルバを外して減らした（mrosz-test#67）。
 
 | ボード | FLASH | RAM |
 |---|---|---|
@@ -125,7 +125,7 @@ mros-z だけのもの:
 | ESP32-S3 | `esp32s3_wifi_sample`（Wi-Fi の設定は、ほかのサンプルにも重ねて使う。[docs/esp32s3.md](esp32s3.md)） |
 | その他 | `cpp_check`（C++ のビルドの確認だけ） |
 
-ESP32-S3 では、`mturtle_teleop_joy`（作りかけ）を除くすべてのサンプルが、それぞれ一度は通った（一覧は [docs/esp32s3.md](esp32s3.md)）。このうち `action_client_fibonacci` と `qos` は、最初は失敗し、やり直して通った（#67）。mros2-esp32 だけにある `m5stack_sample`（M5Stack 向け）は未対応。
+ESP32-S3 では、`mturtle_teleop_joy`（作りかけ）を除くすべてのサンプルが、それぞれ一度は通った（一覧は [docs/esp32s3.md](esp32s3.md)）。このうち `action_client_fibonacci` と `qos` は、最初は失敗し、やり直して通った（mrosz-test#67）。mros2-esp32 だけにある `m5stack_sample`（M5Stack 向け）は未対応。
 
 ## 既知の問題
 
@@ -133,9 +133,9 @@ ESP32-S3 では、`mturtle_teleop_joy`（作りかけ）を除くすべてのサ
 |---|---|
 | 送信が続くと、TCP の送信が途中で切れ、以後の送信がすべて失敗し続ける（`zenoh err -100`）。ESP32-S3（Wi-Fi）の起動直後にまれに、H743 では約 4 KB の publish で起きた | mROS Z の側で直した（[README](../README.md#ビルド手順)）。ESP32-S3 の `action_client_fibonacci` は 30 回中 30 回成功（修正前は 28 回中 3 回失敗）。原因は [docs/esp32s3.md](esp32s3.md) |
 | ESP32-S3（Wi-Fi）が 30 秒切れると、つなぎ直したあとに送受信が止まることがある | mROS Z の側で直した（[README](../README.md#ビルド手順)）。復帰には、切れてから最大で約 60 秒かかる。[docs/esp32s3.md](esp32s3.md) |
-| Parameter の `set` で、まれに `abort()` する（[#26](https://github.com/yamati-kz/mrosz-test/issues/26)） | zenoh-pico 1.10.2 では、H743 と ESP32-S3 のどちらでも再現しない（起動直後からの `set` 160 回ずつと、約 2 時間の連続運転で `set` 9,000 回以上ずつ）。原因は未特定のまま、2026-12-28 に Issue を閉じた。再発したら開き直す。[docs/parameter.md](parameter.md) |
-| NUCLEO-H743ZI2 の時計が約 1% 速い（[#20](https://github.com/yamati-kz/mrosz-test/issues/20)） | ST-LINK が出す 8 MHz のずれが原因。mROS Z では補正しない。対処は [docs/clock.md](clock.md) |
-| peer のボードで、切れた相手の情報が残る（[#64](https://github.com/yamati-kz/mrosz-test/issues/64)） | mROS Z の側で直した（[README](../README.md#ビルド手順)） |
+| Parameter の `set` で、まれに `abort()` する（[mrosz-test#26](https://github.com/yamati-kz/mrosz-test/issues/26)） | zenoh-pico 1.10.2 では、H743 と ESP32-S3 のどちらでも再現しない（起動直後からの `set` 160 回ずつと、約 2 時間の連続運転で `set` 9,000 回以上ずつ）。原因は未特定のまま、2026-12-28 に Issue を閉じた。再発したら開き直す。[docs/parameter.md](parameter.md) |
+| NUCLEO-H743ZI2 の時計が約 1% 速い（[mrosz-test#20](https://github.com/yamati-kz/mrosz-test/issues/20)） | ST-LINK が出す 8 MHz のずれが原因。mROS Z では補正しない。対処は [docs/clock.md](clock.md) |
+| peer のボードで、切れた相手の情報が残る（[mrosz-test#64](https://github.com/yamati-kz/mrosz-test/issues/64)） | mROS Z の側で直した（[README](../README.md#ビルド手順)） |
 
 ## これまでの流れ
 
@@ -144,8 +144,8 @@ ESP32-S3 では、`mturtle_teleop_joy`（作りかけ）を除くすべてのサ
 | 12/1〜12/5 | 雛形を作り、H743 と ROS 2 の間で String の送受信を確認 |
 | 12/7〜12/8 | CI、`.msg` からの生成、Service、Action、`SingleThreadedExecutor`、公式 Action Server の無修正ビルド |
 | 12/9〜12/14 | mros2 系に合わせたディレクトリ構成（`platform/`、`workspace/`）、`mturtle_teleop`、大きなメッセージの分割送信 |
-| 12/15 | 接続切れと再接続のくり返しを修正（lease、#42）。zenoh-pico を fork の 1.8.0 から本家の 1.10.2 へ移行（#46） |
+| 12/15 | 接続切れと再接続のくり返しを修正（lease、mrosz-test#42）。zenoh-pico を fork の 1.8.0 から本家の 1.10.2 へ移行（mrosz-test#46） |
 | 12/16 | Parameter、QoS、`MultiThreadedExecutor`、`wstring` |
-| 12/17〜12/19 | ESP32-S3 + Wi-Fi、ルータなしの接続（peer）、scouting で相手を探す（#12） |
-| 12/19〜12/21 | FLASH と RAM の削減（#65、#67）、scouting に返事をする（#66）、zenoh-pico への修正（#68、#69） |
+| 12/17〜12/19 | ESP32-S3 + Wi-Fi、ルータなしの接続（peer）、scouting で相手を探す（mrosz-test#12） |
+| 12/19〜12/21 | FLASH と RAM の削減（mrosz-test#65、mrosz-test#67）、scouting に返事をする（mrosz-test#66）、zenoh-pico への修正（mrosz-test#68、mrosz-test#69） |
 | 12/22〜12/26 | 送信の不具合の原因を特定して修正、zenoh-pico を変更しない形へ移行、NXP と Renesas のビルド確認、ディレクトリ構成の整理（`interfaces/`、`platform/boards/`） |

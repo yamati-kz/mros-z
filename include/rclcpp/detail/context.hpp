@@ -1,4 +1,4 @@
-/* rclcpp 互換: init / shutdown の状態 (#13 B)。rclcpp.hpp と Executor が共有する */
+/* rclcpp 互換: init / shutdown の状態 (mrosz-test#13 B)。rclcpp.hpp と Executor が共有する */
 #ifndef RCLCPP_DETAIL_CONTEXT_HPP_
 #define RCLCPP_DETAIL_CONTEXT_HPP_
 

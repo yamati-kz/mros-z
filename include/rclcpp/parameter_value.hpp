@@ -1,5 +1,5 @@
 /*
- * rclcpp 互換: ParameterType と ParameterValue (#18)
+ * rclcpp 互換: ParameterType と ParameterValue (mrosz-test#18)
  * 中身は rcl_interfaces/msg/ParameterValue（Parameter Services でそのまま送る形）。
  */
 #ifndef RCLCPP_PARAMETER_VALUE_HPP_

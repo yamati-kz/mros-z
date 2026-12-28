@@ -2,7 +2,7 @@
 
 [← README に戻る](../README.md)
 
-## Action Server（#17）
+## Action Server（mrosz-test#17）
 
 **状態: Goal → Feedback → Result と Cancel を、Nucleo-H743ZI2 の実機で確認済み（2026-12-08）。**
 
@@ -11,8 +11,8 @@
 制限:
 
 - Cancel の時刻指定は、マイコンの起動からの経過時間と比べるため、ROS 2 側の時刻を指定すると実行中の Goal すべてが対象になる
-- Action Client は、下の「Action Client（#29）」の節を参照
-- ROS 2 公式の `minimal_action_server` の無修正ビルドは「公式の Action Server を無修正でビルドする（#30）」の節を参照
+- Action Client は、下の「Action Client（mrosz-test#29）」の節を参照
+- ROS 2 公式の `minimal_action_server` の無修正ビルドは「公式の Action Server を無修正でビルドする（mrosz-test#30）」の節を参照
 - `ServerGoalHandle` は、spin のスレッドから使う
 - `status` の QoS は TRANSIENT_LOCAL ではない
 
@@ -41,7 +41,7 @@ ros2 action send_goal /fibonacci example_interfaces/action/Fibonacci "{order: 5}
 | 正常系 | Feedback が順に届き、結果が `[0, 1, 1, 2, 3, 5]`、`SUCCEEDED` |
 | 長い Goal（`order: 30`） | 10 秒を超えても Result が返る |
 | 実行中に 2 個目の Goal | 拒否され、1 個目は続く |
-| 繰り返し（100 回以上） | `abort()` や停止がなく、Request の枠が枯れない（#26 も参照） |
+| 繰り返し（100 回以上） | `abort()` や停止がなく、Request の枠が枯れない（mrosz-test#26 も参照） |
 
 実機での確認結果（2026-12-08、Nucleo-H743ZI2 と orin、ROS 2 Jazzy、rmw_zenoh_cpp）:
 
@@ -72,7 +72,7 @@ ros2 service call /fibonacci/_action/cancel_goal action_msgs/srv/CancelGoal "{}"
 
 - 未解決: 書き込み後の最初の `send_goal` で、受理の応答が返らないことが 1 回あった。原因は未特定（その時のマイコンのログはない）。その後の試験では再発していない
 
-## Action Client（#29）
+## Action Client（mrosz-test#29）
 
 ROS 2 の Action Server を、マイコンから呼び出す（send_goal、feedback、get_result、cancel_goal）。書き方は ROS 2 チュートリアルの Action Client に合わせた。使い方は `include/rclcpp_action/client.hpp` と `workspace/action_client_fibonacci` を参照。
 
@@ -118,9 +118,9 @@ ros2 run examples_rclcpp_minimal_action_server action_server_member_functions
 
 注: Server を Ctrl+C で止めると、orin 側に `std::runtime_error` が出た。公式サンプルが実行用のスレッドを残したまま終了するためと考えられる。
 
-未確認（#29 のコメントを参照）: 時間切れを既定の 10 秒のままにした場合の失敗、何分もかかる Goal。
+未確認（mrosz-test#29 のコメントを参照）: 時間切れを既定の 10 秒のままにした場合の失敗、何分もかかる Goal。
 
-## 公式の Action Server を無修正でビルドする（#30）
+## 公式の Action Server を無修正でビルドする（mrosz-test#30）
 
 ROS 2 公式の `minimal_action_server`（ros2/examples の jazzy）を、ソースを変えずにビルドする。
 
@@ -158,7 +158,7 @@ ros2 action send_goal /fibonacci example_interfaces/action/Fibonacci "{order: 10
 | 2 つの端末から同時に Goal を送る | 2 つとも feedback が出て、`SUCCEEDED` |
 | 続けて 10 回以上送る | 毎回 `SUCCEEDED`（スレッドが使い回される） |
 
-### 同時実行で見つかった publish の取りこぼし（#30）
+### 同時実行で見つかった publish の取りこぼし（mrosz-test#30）
 
 - 症状: 2つの Goal を同時に実行すると、マイコンに `[WARN] [mros_z]: action publish failed: -5` が出た
 - 原因: zenoh-pico の publish は、既定（`Z_CONGESTION_CONTROL_DROP`）では、別のスレッドが送信中だと待たずに捨てる
@@ -175,7 +175,7 @@ ros2 action send_goal /fibonacci example_interfaces/action/Fibonacci "{order: 10
 | `order: 5` を連続50回 | 全て `SUCCEEDED`、Feedback の欠けなし |
 | 既存の `action_fibonacci`（成功と Cancel） | 変わらず動作 |
 
-- 未解決: 最初の `send_goal` が `Goal accepted` にならず止まることが1回あった（再送で成功）。#17 の確認でも1回あった。書き込み直後に送る再現確認では起きず、原因は分かっていない
+- 未解決: 最初の `send_goal` が `Goal accepted` にならず止まることが1回あった（再送で成功）。mrosz-test#17 の確認でも1回あった。書き込み直後に送る再現確認では起きず、原因は分かっていない
 
 ### 実機での確認結果（2026-12-08、`ros2_action_server_not_composable`）
 

@@ -1,5 +1,5 @@
 /*
- * rclcpp 互換: Service<ServiceT> (#11)
+ * rclcpp 互換: Service<ServiceT> (mrosz-test#11)
  *
  * Request は zenoh の受信スレッドで受け取ってキューに積み、コールバックは
  * spin / spin_some を呼んだスレッドで実行する（Subscription と同じ）。

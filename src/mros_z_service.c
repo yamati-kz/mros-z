@@ -1,4 +1,4 @@
-/* mros-z の Service Server（CONFIG_MROS_Z_SERVICE、#11） */
+/* mros-z の Service Server（CONFIG_MROS_Z_SERVICE、mrosz-test#11） */
 #include <errno.h>
 #include <stdbool.h>
 #include <string.h>

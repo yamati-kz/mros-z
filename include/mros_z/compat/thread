@@ -1,5 +1,5 @@
 /*
- * mros-z の <thread> (#30)
+ * mros-z の <thread> (mrosz-test#30)
  *
  * Zephyr SDK のツールチェーンは「スレッドなし」で作られていて、std::thread は起動も
  * join / detach もできない。無修正の ROS 2 サンプルのために、少数の固定スレッドに

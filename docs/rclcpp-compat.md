@@ -1,8 +1,8 @@
-# rclcpp 互換 API（#13）
+# rclcpp 互換 API（mrosz-test#13）
 
 [← README に戻る](../README.md)
 
-## rclcpp 互換 API（#13）
+## rclcpp 互換 API（mrosz-test#13）
 
 方針: rcl は採用せず、rclcpp 互換の独自 API を実装する（micro-ROS は目標にしない）。
 最初の合格ラインは、ROS 2 の talker/listener が無修正で H743 上で動くこと。
@@ -123,5 +123,5 @@ west flash -r openocd
 - 周期: `ros2 topic hz /topic` は 2.020 Hz（0.5 s 指定、間隔 0.494〜0.496 s、標準偏差 0.6 ms）。ばらつきは小さく、ずれの積み上がりはない
 - `rclcpp::init` の中で DHCPv4 を待つので、公式の `main()` のままで動く
 
-この約 1% のずれ（[#20](https://github.com/yamati-kz/mrosz-test/issues/20)）は、ST-LINK が出す 8 MHz のずれが原因だった。mROS Z では補正しない（対処は [clock.md](clock.md)）。
+この約 1% のずれ（[mrosz-test#20](https://github.com/yamati-kz/mrosz-test/issues/20)）は、ST-LINK が出す 8 MHz のずれが原因だった。mROS Z では補正しない（対処は [clock.md](clock.md)）。
 

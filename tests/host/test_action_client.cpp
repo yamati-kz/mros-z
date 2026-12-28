@@ -1,5 +1,5 @@
 /*
- * PC 上のテスト: Action Client (#29)
+ * PC 上のテスト: Action Client (mrosz-test#29)
  * C 層の代わりで、Client の呼び出しを実機確認済みの Action Server につないで往復させる。
  * 実行: tests/host/run.sh
  */

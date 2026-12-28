@@ -27,7 +27,7 @@ Zephyr RTOS と Zenoh（zenoh-pico）向けの軽量ランタイム。rclcpp 互
 
 - [ディレクトリ構成](#ディレクトリ構成)
 - [ビルド手順](#ビルド手順)
-- [CI](#ci8)
+- [CI](#ci)
 - [動作確認の構成](#動作確認の構成)
 - [詳細ドキュメント（docs/）](#詳細ドキュメントdocs)
 
@@ -65,7 +65,7 @@ source ~/zephyrproject/.venv/bin/activate
 ```bash
 # 1. ワークスペースを作る（Zephyr と zenoh-pico が一緒に取得される）
 mkdir ~/mros-z_ws && cd ~/mros-z_ws
-west init -m https://github.com/yamati-kz/mrosz-test --mr main .   # 本家 mROS-base/mros-z に取り込まれたら、その URL に置き換える
+west init -m https://github.com/yamati-kz/mros-z --mr feature/initial-import .   # 本家 mROS-base/mros-z に取り込まれたら、その URL とブランチに置き換える
 west update
 west zephyr-export
 pip install -r zephyr/scripts/requirements.txt
@@ -84,7 +84,7 @@ west flash -r openocd
 picocom -q -b 115200 /dev/ttyACM0   # 終了は Ctrl+A のあと Ctrl+X
 ```
 
-zenoh-pico は、本家の 1.10.2 を変更せずに使う。1.10.2 の次の問題は、[src/mros_z_zenoh_hooks.c](src/mros_z_zenoh_hooks.c) で避けている（リンカの `--wrap` で、zenoh-pico の一部の関数の呼び出しを mROS Z の関数へ回す）。zenoh-pico の内部の関数を使うので、1.10.2 以外の版ではビルドが止まる。本家の状況と PR 案は [#83](https://github.com/yamati-kz/mrosz-test/issues/83) にある。
+zenoh-pico は、本家の 1.10.2 を変更せずに使う。1.10.2 の次の問題は、[src/mros_z_zenoh_hooks.c](src/mros_z_zenoh_hooks.c) で避けている（リンカの `--wrap` で、zenoh-pico の一部の関数の呼び出しを mROS Z の関数へ回す）。zenoh-pico の内部の関数を使うので、1.10.2 以外の版ではビルドが止まる。本家の状況と PR 案は [mrosz-test#83](https://github.com/yamati-kz/mrosz-test/issues/83) にある。
 
 - peer モードで、切れた相手の liveliness token と宣言の記録が残る（起動し直した ROS 2 ノードがつながらなくなる、相手がつなぎ直すたびにヒープが減る）
 - TCP の送信が途中までしか受け付けられなかったとき、残りが捨てられる（接続が切れ、以後の送信がすべて失敗する）
@@ -115,7 +115,7 @@ CONFIG_MROS_Z_CLIENT=n
 
 無効にした機能を rclcpp 互換の API で使うと、必要な設定を書いたコンパイルエラーになる。サンプルは DNS のリゾルバを使わないので、locator は IP アドレスで書く。詳細は [docs/footprint.md](docs/footprint.md)。
 
-## CI（#8）
+## CI
 
 GitHub Actions（`.github/workflows/ci.yml`）で、push（`main`）と Pull Request ごとにビルドチェックを行う。実機は使わない。
 
@@ -219,22 +219,24 @@ ros2 topic pub /chatter std_msgs/msg/String "{data: 'hello from orin'}"
 | [docs/status.md](docs/status.md) | 実装と確認の状況（サンプル一覧、接続の形、サイズ、既知の問題、経緯） |
 | [docs/troubleshooting.md](docs/troubleshooting.md) | トラブル対処 |
 | [docs/architecture.md](docs/architecture.md) | システム全体の考え方 |
-| [docs/connection.md](docs/connection.md) | ルータとの接続の維持（lease、#42）、ルータなしでボード同士をつなぐ（peer、#12）、scouting で相手を探す、scouting に返事をする（#63）、zenoh-pico の問題の回避 |
-| [docs/rclcpp-compat.md](docs/rclcpp-compat.md) | rclcpp 互換 API の方針と構造（#13）、公式 talker / listener の無修正ビルド |
-| [docs/messages.md](docs/messages.md) | String 以外のメッセージ型、`.msg` からの生成（#10）、wstring、動作確認の結果 |
-| [docs/service.md](docs/service.md) | Service Server（#11）と Service Client |
-| [docs/action.md](docs/action.md) | Action Server（#17）、Action Client（#29）、公式 Action Server の無修正ビルド（#30） |
-| [docs/executor.md](docs/executor.md) | `SingleThreadedExecutor`（#16）、`MultiThreadedExecutor` と `CallbackGroup` |
+| [docs/connection.md](docs/connection.md) | ルータとの接続の維持（lease、mrosz-test#42）、ルータなしでボード同士をつなぐ（peer、mrosz-test#12）、scouting で相手を探す、scouting に返事をする（mrosz-test#63）、zenoh-pico の問題の回避 |
+| [docs/rclcpp-compat.md](docs/rclcpp-compat.md) | rclcpp 互換 API の方針と構造（mrosz-test#13）、公式 talker / listener の無修正ビルド |
+| [docs/messages.md](docs/messages.md) | String 以外のメッセージ型、`.msg` からの生成（mrosz-test#10）、wstring、動作確認の結果 |
+| [docs/service.md](docs/service.md) | Service Server（mrosz-test#11）と Service Client |
+| [docs/action.md](docs/action.md) | Action Server（mrosz-test#17）、Action Client（mrosz-test#29）、公式 Action Server の無修正ビルド（mrosz-test#30） |
+| [docs/executor.md](docs/executor.md) | `SingleThreadedExecutor`（mrosz-test#16）、`MultiThreadedExecutor` と `CallbackGroup` |
 | [docs/qos.md](docs/qos.md) | QoS の指定（reliability、durability、depth） |
-| [docs/parameter.md](docs/parameter.md) | Parameter（#18）、既知の問題（#26）、デバッガでの調べ方 |
+| [docs/parameter.md](docs/parameter.md) | Parameter（mrosz-test#18）、既知の問題（mrosz-test#26）、デバッガでの調べ方 |
 | [docs/samples.md](docs/samples.md) | `echoback_string`、`echoreply_string`、`mturtle_teleop` の確認手順 |
 | [docs/footprint.md](docs/footprint.md) | 使う機能だけをリンクする設定（`CONFIG_MROS_Z_PUBLISHER` など）、ソースの分け方、サンプルごとのサイズ |
 | [docs/network.md](docs/network.md) | IP アドレスの決め方（DHCP、ルータ側で固定、ボード側で固定） |
 | [docs/boards.md](docs/boards.md) | ボードごとの設定の分け方、対応するボード、ボードの追加のしかた |
-| [docs/clock.md](docs/clock.md) | NUCLEO-H743ZI2 の時計のずれと対処（#20） |
+| [docs/clock.md](docs/clock.md) | NUCLEO-H743ZI2 の時計のずれと対処（mrosz-test#20） |
 | [docs/esp32s3.md](docs/esp32s3.md) | ESP32-S3 + Wi-Fi のサンプル（`esp32s3_wifi_sample`） |
 | [docs/initial-checks.md](docs/initial-checks.md) | 初期（2026-12 初旬）の確認結果と、当時の残作業 |
 
 ## 関連ファイル
 
-- [#83](https://github.com/yamati-kz/mrosz-test/issues/83): zenoh-pico 1.10.2 の問題と、本家への PR 案
+文書とコードの `mrosz-test#番号` は、開発に使った [yamati-kz/mrosz-test](https://github.com/yamati-kz/mrosz-test) の Issue と PR の番号（このリポジトリの番号ではない）。
+
+- [mrosz-test#83](https://github.com/yamati-kz/mrosz-test/issues/83): zenoh-pico 1.10.2 の問題と、本家への PR 案

@@ -1,4 +1,4 @@
-/* sub_imu: sensor_msgs/msg/Imu を /imu から受信する（固定長配列 float64[9] の確認用 #10） */
+/* sub_imu: sensor_msgs/msg/Imu を /imu から受信する（固定長配列 float64[9] の確認用 mrosz-test#10） */
 #include <memory>
 
 #include "rclcpp/rclcpp.hpp"

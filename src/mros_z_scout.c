@@ -1,5 +1,5 @@
 /*
- * scouting への返事 (#63)
+ * scouting への返事 (mrosz-test#63)
  *
  * zenoh-pico 1.10.2 には、Scout を受けて Hello を返す機能がない。peer モードのボードを
  * ほかのボードや ROS 2 のノードが scouting で見つけられるように、mros-z の側で

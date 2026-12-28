@@ -137,9 +137,9 @@ west flash -d build_esp32s3_pub --esp-device /dev/ttyUSB0
 - 起動直後に送った最初の 1 件（番号 0）は、H743 にも orin にも届かなかった。受け手とつながる前に送ったためとみられる
 - `node name 'mros_z_node' is ignored` の警告が出るのは、ノード名に `CONFIG_MROS_Z_NODE_NAME`（`esp32s3_node`）を使うため。動作に影響はない
 - 以下の実機の結果は、`esp32s3_wifi_sample` の `prj.conf` を重ねてビルドしていたとき（2026-12-26 に設定を `platform/boards/` へ分ける前）のもの。分けた後の版でも、2026-12-27 に全サンプルが一度は通った（[status](status.md)）
-- 同じ重ね方で、次の 10 サンプルが、実機でそれぞれ一度は通った（2026-12-20〜21、#67）: `echoback_string`、`echoreply_string`、`ros2_talker`、`ros2_listener`、`service_add_two_ints`、`client_add_two_ints`、`action_fibonacci`、`action_client_fibonacci`、`qos`、`parameter_cpp`。`action_client_fibonacci` と `qos` は、最初は失敗し、やり直して通った
+- 同じ重ね方で、次の 10 サンプルが、実機でそれぞれ一度は通った（2026-12-20〜21、mrosz-test#67）: `echoback_string`、`echoreply_string`、`ros2_talker`、`ros2_listener`、`service_add_two_ints`、`client_add_two_ints`、`action_fibonacci`、`action_client_fibonacci`、`qos`、`parameter_cpp`。`action_client_fibonacci` と `qos` は、最初は失敗し、やり直して通った
 - 残りの 16 サンプルも、実機でそれぞれ一度は通った（2026-12-24、つなぎ直しの不具合を直す前）: `cpp_check`、`sub_string`、`pub_float32`、`sub_uint16`、`pub_twist`、`sub_pose`、`pub_image`、`pub_imu`、`sub_imu`、`executor`、`multi_threaded_executor`、`echoreply_wstring`（7 件中 7 件）、`pub_long_string_sub_crc`（4343 バイト、CRC の一致 31 件）、`mturtle_teleop`、`ros2_action_server`、`ros2_action_server_not_composable`。`mturtle_teleop_joy` は対象外（作りかけ）
-- まれに、起動の後の送信がすべて失敗し続ける問題（`zenoh err -100`）があった。2026-12-22 に原因が分かり、直した（今は `src/mros_z_zenoh_hooks.c`。下の確認は、zenoh-pico に修正 `0003-tcp-zephyr-send-all-bytes.patch`（[#83](https://github.com/yamati-kz/mrosz-test/issues/83)） を当てた版での結果）
+- まれに、起動の後の送信がすべて失敗し続ける問題（`zenoh err -100`）があった。2026-12-22 に原因が分かり、直した（今は `src/mros_z_zenoh_hooks.c`。下の確認は、zenoh-pico に修正 `0003-tcp-zephyr-send-all-bytes.patch`（[mrosz-test#83](https://github.com/yamati-kz/mrosz-test/issues/83)） を当てた版での結果）
   - 原因: 起動直後は宣言を続けて送るので、TCP の送信待ちの上限（送信ウィンドウ。この設定では 40 × 128 ÷ 3 ＝ 1,706 バイト）に届くことがある。このとき Zephyr の `send()` は入る分だけを受け付けるが、zenoh-pico は残りを捨てて -100 を返していた。記録した失敗では、229 バイトのうち 227 バイトだけが受け付けられ、その後に接続が切れて、以後の送信がすべて `ENOTCONN` で失敗した。続きの送信でメッセージの区切りがずれ、ルータが接続を切ったとみられる（ルータ側のログは見ていない）
   - 修正: 全部受け付けられるまで `send()` を繰り返す
   - 確認: `action_client_fibonacci` を実機でリセットしながら 30 回動かし、30 回とも成功（修正前は、送信の記録用のコードを足した版で 28 回中 3 回失敗）。上限を 1,280 バイトに下げて起きやすくした設定では、修正前は 2 回とも失敗、修正後は 10 回とも成功（どちらも記録用のコードを足した版）
@@ -153,6 +153,6 @@ west flash -d build_esp32s3_pub --esp-device /dev/ttyUSB0
 
 - IP アドレスは DHCP で受け取る。ボード側で固定するときは、`CONFIG_MROS_Z_IPV4_ADDR` を使う（[network.md](network.md)）
 - `CONFIG_MROS_Z_WIFI=y` にすると、`mros_z_platform_network_connect()` が先に AP へ接続する。切れたときは、ドライバが自動でつなぎ直す設定にした（試験では、切断と再接続をアプリから呼んだ。AP が消えたときの自動の再接続は未確認）
-- メモリは、内蔵 RAM だけで動くよう H743 のサンプルより減らした。静的な使用量は 335,416 バイト（DRAM 399,108 バイトの 84%、ヒープ 120,000 バイトを含む。2026-12-17 時点）。その後の #67 で、測った 8 サンプルでは約 14 KB 減った（[footprint.md](footprint.md)）
+- メモリは、内蔵 RAM だけで動くよう H743 のサンプルより減らした。静的な使用量は 335,416 バイト（DRAM 399,108 バイトの 84%、ヒープ 120,000 バイトを含む。2026-12-17 時点）。その後の mrosz-test#67 で、測った 8 サンプルでは約 14 KB 減った（[footprint.md](footprint.md)）
 - フラッシュは 8 MB、PSRAM は使わない設定で、16 MB のボードでもそのまま動いた。容量を合わせるときは、`west build` に `-S espressif-flash-16M` などを付ける（未確認）
 

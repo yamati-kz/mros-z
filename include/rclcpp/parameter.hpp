@@ -1,4 +1,4 @@
-/* rclcpp 互換: Parameter (#18) */
+/* rclcpp 互換: Parameter (mrosz-test#18) */
 #ifndef RCLCPP_PARAMETER_HPP_
 #define RCLCPP_PARAMETER_HPP_
 

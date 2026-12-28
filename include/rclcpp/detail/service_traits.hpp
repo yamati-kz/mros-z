@@ -1,5 +1,5 @@
 /*
- * Service 型ごとの対応表 (#11)
+ * Service 型ごとの対応表 (mrosz-test#11)
  *
  * 型の情報（型名、型ハッシュ）は mros_z::ServiceInfo<T>、Request / Response の CDR の変換は
  * mros_z::cdr::Codec から取る。どれも tools/mros_z_gen.py が .srv から生成するヘッダで定義される。

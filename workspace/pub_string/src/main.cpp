@@ -1,4 +1,4 @@
-/* pub_string: rclcpp 互換 API で std_msgs/msg/String を /chatter に 1 秒周期で publish する (#13 B) */
+/* pub_string: rclcpp 互換 API で std_msgs/msg/String を /chatter に 1 秒周期で publish する (mrosz-test#13 B) */
 #include <memory>
 #include <string>
 

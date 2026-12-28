@@ -1,5 +1,5 @@
 /*
- * PC 上のテスト: Service Server (#11)
+ * PC 上のテスト: Service Server (mrosz-test#11)
  * 型ハッシュ（ROS 2 のドキュメントの値）、CDR、rclcpp::Service の流れ（受信 → spin → 返信）
  * 実行: tests/host/run.sh
  */

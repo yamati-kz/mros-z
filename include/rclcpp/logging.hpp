@@ -1,4 +1,4 @@
-/* rclcpp 互換: Logger と RCLCPP_INFO/WARN/ERROR (#13 B)。出力は printk */
+/* rclcpp 互換: Logger と RCLCPP_INFO/WARN/ERROR (mrosz-test#13 B)。出力は printk */
 #ifndef RCLCPP_LOGGING_HPP_
 #define RCLCPP_LOGGING_HPP_
 

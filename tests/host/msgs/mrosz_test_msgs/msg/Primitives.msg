@@ -1,4 +1,4 @@
-# 全プリミティブ型、定数、既定値、string<=N（#10）
+# 全プリミティブ型、定数、既定値、string<=N（mrosz-test#10）
 uint8 KIND_A=1
 uint8 KIND_B = 2
 int32 NEG=-5

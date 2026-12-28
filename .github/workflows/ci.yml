@@ -1,6 +1,6 @@
 name: CI
 
-# ビルドチェックのための CI（#8）
+# ビルドチェックのための CI（mrosz-test#8）
 #   host-test    : PC 上のテスト（Zephyr 不要）と、生成ヘッダが最新かの確認
 #   zephyr-build : サンプル（pub_image を除く）を nucleo_h743zi 向けに、代表のサンプルを各メーカのボード
 #                  （Espressif、NXP、Renesas）向けにビルドできるか確認する（実機は使わない）
@@ -62,13 +62,13 @@ jobs:
           # C の API（mros_z.h）のビルド確認
           - sample: c_api
             dir: tests/zephyr
-          # ルータなしの設定（#12）のビルド確認。"./" は、上の sub_string と別のジョブにするため
+          # ルータなしの設定（mrosz-test#12）のビルド確認。"./" は、上の sub_string と別のジョブにするため
           - sample: ./sub_string
             args: -DCONFIG_MROS_Z_MODE_PEER=y -DCONFIG_MROS_Z_RANDOM_ENTITY_ID=y
-          # peer のボードが scouting に返事をする設定（#63）のビルド確認
+          # peer のボードが scouting に返事をする設定（mrosz-test#63）のビルド確認
           - sample: ./sub_string/
             args: -DCONFIG_MROS_Z_MODE_PEER=y -DCONFIG_MROS_Z_SCOUTING_ANSWER=y
-          # locator を空にして scouting で探す設定（#12）のビルド確認
+          # locator を空にして scouting で探す設定（mrosz-test#12）のビルド確認
           - sample: ./pub_string
             args: "'-DCONFIG_MROS_Z_LOCATOR=\"\"' -DCONFIG_MROS_Z_CONNECT_TIMEOUT_MS=-1"
           # ボード側で IP アドレスを固定する設定（docs/network.md）のビルド確認

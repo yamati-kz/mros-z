@@ -31,9 +31,9 @@ tests/host/run.sh                                            # PC 上のテス�
 - 型ハッシュ（`RIHS01_...`）は、ROS 2 の型記述（REP-2011）から計算する。`--verify-ros` で、全 16 型（`Imu` を含む）が ROS 2 Jazzy の値と一致することを確認済み
 - ヘッダの名前は rosidl と同じ変換（`UInt16` → `u_int16.hpp`）
 - 同じ仕組みで、`String` も CDR の汎用の経路を通る（C 層の `mros_z_*_raw` API）
-- 制限: `Image` は、大きい画像だと zenoh-pico のバッチサイズと RAM の調整が必要。そのほかの `.msg` の対応範囲は、次の「あらゆる型への対応（#10）」を参照
+- 制限: `Image` は、大きい画像だと zenoh-pico のバッチサイズと RAM の調整が必要。そのほかの `.msg` の対応範囲は、次の「あらゆる型への対応（mrosz-test#10）」を参照
 
-### あらゆる型への対応（#10）
+### あらゆる型への対応（mrosz-test#10）
 
 方針: **CDR は自作（`include/mros_z/cdr.hpp`）を続け、`.msg` からの生成ツールを広げる**。micro-CDR（eProsima）には切り替えない。
 

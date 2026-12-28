@@ -1,5 +1,5 @@
 /*
- * メッセージ型ごとの対応表 (#13 B、#msg-types で CDR に一般化)
+ * メッセージ型ごとの対応表 (mrosz-test#13 B、#msg-types で CDR に一般化)
  *
  * 型の情報（型名、型ハッシュ）は mros_z::Info<T>、CDR の変換は mros_z::cdr::Codec<T> から取る。
  * どちらも、tools/mros_z_gen.py が生成するヘッダで定義される。

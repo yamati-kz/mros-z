@@ -1,5 +1,5 @@
 /*
- * rclcpp 互換: Subscription<MessageT> (#13 C)
+ * rclcpp 互換: Subscription<MessageT> (mrosz-test#13 C)
  *
  * zenoh の受信スレッドからはコールバックを直接呼ばない。
  * 受信したメッセージはキューに積み、spin / spin_some がユーザのスレッドで取り出して呼ぶ。

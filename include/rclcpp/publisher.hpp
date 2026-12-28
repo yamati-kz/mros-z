@@ -1,4 +1,4 @@
-/* rclcpp 互換: Publisher<MessageT> (#13 B) */
+/* rclcpp 互換: Publisher<MessageT> (mrosz-test#13 B) */
 #ifndef RCLCPP_PUBLISHER_HPP_
 #define RCLCPP_PUBLISHER_HPP_
 

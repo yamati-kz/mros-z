@@ -1,4 +1,4 @@
-/* PC 上のテスト: 任意の .srv から生成した Service の型（入れ子の型、定数）(#11) */
+/* PC 上のテスト: 任意の .srv から生成した Service の型（入れ子の型、定数）(mrosz-test#11) */
 #include <cassert>
 #include <cstdio>
 #include <string>

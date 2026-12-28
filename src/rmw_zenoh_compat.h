@@ -3,7 +3,7 @@
  *
  * 試作 zenoh_zephyr_litex の zephyr_ws/app/common/{include,src}/rmw_zenoh_compat.*
  * から、std_msgs/msg/String に必要な部分だけを移した。
- * （Twist 関係は #9 で MsgType を増やすときに戻す）
+ * （Twist 関係は mrosz-test#9 で MsgType を増やすときに戻す）
  */
 #ifndef MROS_Z_RMW_ZENOH_COMPAT_H_
 #define MROS_Z_RMW_ZENOH_COMPAT_H_

@@ -1,5 +1,5 @@
 /*
- * std::thread (include/mros_z/compat/thread) が使う、固定のワーカースレッド (#30)
+ * std::thread (include/mros_z/compat/thread) が使う、固定のワーカースレッド (mrosz-test#30)
  *
  * このツールチェーンの std::shared_ptr は、参照カウントがスレッド安全ではない。
  * ワーカーを呼び出し元（spin のスレッド）と同じ優先度にして、時分割を切ることで、

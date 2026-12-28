@@ -1,5 +1,5 @@
 /*
- * rclcpp 互換: Executor (#16)
+ * rclcpp 互換: Executor (mrosz-test#16)
  *
  * ノードを登録して、受信（Subscription）、Service の Request、タイマのコールバックを
  * 実行する。ROS 2 の Executor と同じ使い方（MultiThreadedExecutor は

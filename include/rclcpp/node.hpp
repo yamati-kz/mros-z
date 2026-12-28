@@ -1,4 +1,4 @@
-/* rclcpp 互換: Node (#13 B) */
+/* rclcpp 互換: Node (mrosz-test#13 B) */
 #ifndef RCLCPP_NODE_HPP_
 #define RCLCPP_NODE_HPP_
 
@@ -149,7 +149,7 @@ public:
 	}
 
 	/*
-	 * パラメータ (#18)。最初に使ったときに、Parameter Services（`ros2 param ...` 用）と
+	 * パラメータ (mrosz-test#18)。最初に使ったときに、Parameter Services（`ros2 param ...` 用）と
 	 * /parameter_events を作る。例外は使わないので、失敗は戻り値と警告で知らせる。
 	 */
 
@@ -289,7 +289,7 @@ public:
 		return timer;
 	}
 
-	/* spin で execute_pending() を呼ぶ対象を足す（rclcpp_action の Server が使う、#17） */
+	/* spin で execute_pending() を呼ぶ対象を足す（rclcpp_action の Server が使う、mrosz-test#17） */
 	void add_waitable(std::shared_ptr<ServiceBase> waitable,
 			  CallbackGroup::SharedPtr group = nullptr)
 	{

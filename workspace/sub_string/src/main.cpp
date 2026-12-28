@@ -1,5 +1,5 @@
 /*
- * sub_string: rclcpp 互換 API で /chatter の std_msgs/msg/String を受信する (#13 C)
+ * sub_string: rclcpp 互換 API で /chatter の std_msgs/msg/String を受信する (mrosz-test#13 C)
  * ROS 2 の minimal_subscriber（メンバ関数 + std::bind）と同じ書き方。
  */
 #include <functional>

@@ -1,5 +1,5 @@
 /*
- * parameter_cpp: rclcpp 互換 API のパラメータ (#18)。
+ * parameter_cpp: rclcpp 互換 API のパラメータ (mrosz-test#18)。
  * declare_parameter / get_parameter / on_set_parameters_callback と、
  * ros2 param から操作できる Parameter Services。
  *

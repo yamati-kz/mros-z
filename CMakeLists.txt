@@ -35,7 +35,7 @@ if(CONFIG_MROS_Z)
 
   if(CONFIG_MROS_Z_THREADS)
     zephyr_library_sources(src/mros_z_thread.c)
-    # ツールチェーンの <thread> より先に見つかるようにする (#30)
+    # ツールチェーンの <thread> より先に見つかるようにする (mrosz-test#30)
     zephyr_include_directories(include/mros_z/compat)
   endif()
 
@@ -43,7 +43,7 @@ if(CONFIG_MROS_Z)
   # （全体を同じコンパイラでビルドするので無害）。アプリ側の C++ にも効かせるため zephyr_compile_options を使う
   zephyr_compile_options($<$<COMPILE_LANGUAGE:CXX>:-Wno-psabi>)
 
-  # zenoh-pico の lease（#42）: zenoh-pico 1.9 以降は、config.h を Kconfig から生成する。
+  # zenoh-pico の lease（mrosz-test#42）: zenoh-pico 1.9 以降は、config.h を Kconfig から生成する。
   # mros-z の Kconfig で CONFIG_ZENOH_PICO_TRANSPORT_LEASE の既定を CONFIG_MROS_Z_ZENOH_LEASE_MS にしている。
   # どちらかだけを変えた場合に気付けるよう、値が違えばビルドを止める。
   if(NOT CONFIG_ZENOH_PICO_TRANSPORT_LEASE EQUAL CONFIG_MROS_Z_ZENOH_LEASE_MS)

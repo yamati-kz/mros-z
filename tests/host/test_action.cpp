@@ -1,5 +1,5 @@
 /*
- * PC 上のテスト: Action Server (#17)
+ * PC 上のテスト: Action Server (mrosz-test#17)
  * 受信 → spin → 返信の流れ、get_result の保留、feedback / status の中身。C 層は代わりの実装。
  * 型ハッシュが ROS 2 と一致するかは、ここでは確かめられない（--verify-ros で確認する）。
  * 実行: tests/host/run.sh

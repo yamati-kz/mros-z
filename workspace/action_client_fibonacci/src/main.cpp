@@ -1,5 +1,5 @@
 /*
- * action_client_fibonacci: example_interfaces/action/Fibonacci の Action Server を呼び出す (#29)
+ * action_client_fibonacci: example_interfaces/action/Fibonacci の Action Server を呼び出す (mrosz-test#29)
  *
  * 次の 2 つを交互に繰り返し、合否の回数を表示する。
  *   1. 最後まで実行して SUCCEEDED を受け取る（order 15 は約 14 秒。10 秒を超える Goal の確認）

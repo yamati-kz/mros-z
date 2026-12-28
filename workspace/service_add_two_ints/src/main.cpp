@@ -1,6 +1,6 @@
 /*
  * service_add_two_ints: rclcpp 互換 API で、example_interfaces/srv/AddTwoInts の
- * Service Server を提供する (#11)。ROS 2 チュートリアルの add_two_ints_server と同じ書き方。
+ * Service Server を提供する (mrosz-test#11)。ROS 2 チュートリアルの add_two_ints_server と同じ書き方。
  *
  * orin 側: ros2 service call /add_two_ints example_interfaces/srv/AddTwoInts "{a: 2, b: 3}"
  */

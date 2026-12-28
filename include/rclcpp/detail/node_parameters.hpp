@@ -1,5 +1,5 @@
 /*
- * rclcpp 互換: ノードのパラメータ (#18)
+ * rclcpp 互換: ノードのパラメータ (mrosz-test#18)
  *
  * 値の保持と検証（型、read-only、範囲、on_set_parameters のコールバック）と、
  * ROS 2 から `ros2 param list / get / set / describe` で操作するための 6 つの Service

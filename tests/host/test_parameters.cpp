@@ -1,5 +1,5 @@
 /*
- * PC 上のテスト: パラメータ (#18)
+ * PC 上のテスト: パラメータ (mrosz-test#18)
  * rclcpp 互換の API と、Parameter Services（ros2 param の相手）の動き。実行: tests/host/run.sh
  */
 #include <cassert>

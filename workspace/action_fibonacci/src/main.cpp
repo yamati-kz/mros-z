@@ -1,5 +1,5 @@
 /*
- * action_fibonacci: example_interfaces/action/Fibonacci の Action Server (#17)
+ * action_fibonacci: example_interfaces/action/Fibonacci の Action Server (mrosz-test#17)
  *
  * 計算はタイマで 1 秒に 1 項ずつ進める（spin を止めない）。同時に受ける Goal は 1 つ。
  * Cancel は受け付けて、次のタイマ（1 秒以内）で CANCELED にする。

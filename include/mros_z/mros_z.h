@@ -1,5 +1,5 @@
 /*
- * mros-z public API (#5: String の Topic、#msg-types: 任意の型の Topic、#11: Service Server と Client)
+ * mros-z public API (mrosz-test#5: String の Topic、#msg-types: 任意の型の Topic、mrosz-test#11: Service Server と Client)
  *
  * mros_z_init と create_* はスレッドセーフではない。1 つのスレッドから順に呼ぶこと。
  * publish は、複数のスレッドから呼んでよい。
@@ -87,13 +87,13 @@ mros_z_subscription_t *mros_z_create_subscription_raw(const char *topic, const c
 						      void *user_data);
 
 /**
- * fn(arg) を、固定のワーカースレッドで実行する（CONFIG_MROS_Z_THREADS。std::thread が使う、#30）。
+ * fn(arg) を、固定のワーカースレッドで実行する（CONFIG_MROS_Z_THREADS。std::thread が使う、mrosz-test#30）。
  * 空きがなければ、空くまで待たせる。0 なら成功、待ちの列も一杯なら -EBUSY。
  */
 int mros_z_thread_submit(void (*fn)(void *arg), void *arg);
 
 /*
- * Service Server (#11)
+ * Service Server (mrosz-test#11)
  * ROS 2 の Service を、zenoh の queryable として提供する（rmw_zenoh 互換）。
  * request / cdr は、Request / Response メッセージの CDR のバイト列（先頭にカプセル化ヘッダを含む）。
  */
@@ -120,7 +120,7 @@ int mros_z_service_respond_raw(mros_z_request_t *request, const uint8_t *cdr, si
 void mros_z_request_release(mros_z_request_t *request);
 
 /*
- * Service Client (#29 の土台)
+ * Service Client (mrosz-test#29 の土台)
  * ROS 2 の Service を、zenoh の query で呼び出す（rmw_zenoh 互換）。
  */
 typedef struct mros_z_client mros_z_client_t;

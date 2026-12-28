@@ -28,7 +28,7 @@ struct ServiceInfo {
 		      "（tools/mros_z_gen.py で .srv から生成してください）");
 };
 
-/* Action 版 (#17)。send_goal / get_result / feedback の型名と型ハッシュを持つ */
+/* Action 版 (mrosz-test#17)。send_goal / get_result / feedback の型名と型ハッシュを持つ */
 template <typename ActionT>
 struct ActionInfo {
 	static_assert(always_false<ActionT>::value,

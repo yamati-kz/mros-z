@@ -1,4 +1,4 @@
-/* pub_imu: sensor_msgs/msg/Imu を /imu に 1 秒周期で publish する（固定長配列 float64[9] の確認用 #10） */
+/* pub_imu: sensor_msgs/msg/Imu を /imu に 1 秒周期で publish する（固定長配列 float64[9] の確認用 mrosz-test#10） */
 #include <chrono>
 #include <memory>
 

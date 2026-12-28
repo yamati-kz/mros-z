@@ -2,7 +2,7 @@
 
 [← README に戻る](../README.md)
 
-## Service Server（#11）
+## Service Server（mrosz-test#11）
 
 Service **Server** に対応した（Client は「Service Client」の節を参照）。ROS 2 の Service は、zenoh の queryable として提供する（rmw_zenoh 互換）。
 `ros2 service call` などの ROS 2 側の Client から、マイコンの Service を呼べる。
@@ -54,7 +54,7 @@ ros2 service call /add_two_ints example_interfaces/srv/AddTwoInts "{a: 2, b: 3}"
 
 **状態: Nucleo-H743ZI2 の実機で確認済み（2026-12-08）。**
 
-ROS 2 の Service を、マイコンから呼び出す。ROS 2 チュートリアルの `add_two_ints_client` と同じ書き方。Action Client（#29）の土台でもある。
+ROS 2 の Service を、マイコンから呼び出す。ROS 2 チュートリアルの `add_two_ints_client` と同じ書き方。Action Client（mrosz-test#29）の土台でもある。
 
 ```cpp
 auto client = node->create_client<example_interfaces::srv::AddTwoInts>("add_two_ints");

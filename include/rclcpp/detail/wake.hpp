@@ -1,5 +1,5 @@
 /*
- * spin の待ち合わせ (#13 C)
+ * spin の待ち合わせ (mrosz-test#13 C)
  * zenoh の受信スレッドが受信キューに積んだら give し、spin 側が take して起きる。
  * MultiThreadedExecutor では、積まれた数だけスレッドを起こす。1 つのスレッドで回すときは、
  * 全部取り出すので、起きたあとに残りを捨てる（Executor::wait_and_execute）。

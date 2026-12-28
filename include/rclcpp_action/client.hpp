@@ -1,5 +1,5 @@
 /*
- * rclcpp_action 互換: Action Client (#29: send_goal、feedback、get_result、cancel_goal)
+ * rclcpp_action 互換: Action Client (mrosz-test#29: send_goal、feedback、get_result、cancel_goal)
  *
  * ROS 2 チュートリアルの Fibonacci Action Client と同じ書き方。
  *

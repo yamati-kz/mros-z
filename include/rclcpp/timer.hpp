@@ -1,5 +1,5 @@
 /*
- * rclcpp 互換: WallTimer (#13 D)
+ * rclcpp 互換: WallTimer (mrosz-test#13 D)
  *
  * 周期は「期限の積み上げ」で管理する（コールバックの実行時間や spin の待ちで、周期がずれない）。
  * 呼ばれるのは spin / spin_some の中。

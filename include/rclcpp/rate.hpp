@@ -1,4 +1,4 @@
-/* rclcpp 互換: Rate (#30)。期限を積み上げて、一定の周期で sleep する */
+/* rclcpp 互換: Rate (mrosz-test#30)。期限を積み上げて、一定の周期で sleep する */
 #ifndef RCLCPP_RATE_HPP_
 #define RCLCPP_RATE_HPP_
 

@@ -1,5 +1,5 @@
 /*
- * PC 上のテスト: Executor / SingleThreadedExecutor (#16)
+ * PC 上のテスト: Executor / SingleThreadedExecutor (mrosz-test#16)
  * 時刻は、スタブの g_now_ms を進めて作る。実行: tests/host/run.sh
  */
 #include <cassert>
