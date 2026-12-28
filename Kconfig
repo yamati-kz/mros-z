@@ -1,0 +1,406 @@
+# アプリ向けの既定値（CONFIG_MROS_Z_APP）と、ボードごとの差分
+rsource "Kconfig.defaults"
+
+menuconfig MROS_Z
+	bool "mros-z (ROS 2 compatible lightweight runtime on zenoh-pico)"
+	depends on ZENOH_PICO
+	# platform/mros_z-platform.cpp のビルドに、C++ コンパイラが必要
+	select CPP
+	# zenoh-pico 1.9 以降は、機能を Kconfig で選ぶ（既定は無効）。
+	# mros-z がどの使い方でも要るものを、ここで有効にする（rmw_zenoh との接続、再接続、分割送信など）。
+	# Publisher / Subscription / Service / Client と scouting の部分は、下の MROS_Z_PUBLISHER などで選ぶ。
+	# サンプルの prj.conf には、CONFIG_ZENOH_PICO=y だけを書く。
+	# ZENOH_PICO_MATCHING は使わない（mros-z は matching listener を使わない）。
+	# ZENOH_PICO_ENCODING_VALUES も使わない（application/cdr は番号で作る。src/rmw_zenoh_compat.c）
+	select ZENOH_PICO_AUTO_RECONNECT
+	select ZENOH_PICO_BATCHING
+	select ZENOH_PICO_FRAGMENTATION
+	select ZENOH_PICO_INTEREST
+	select ZENOH_PICO_LINK_TCP
+	select ZENOH_PICO_LIVELINESS
+	select ZENOH_PICO_MULTI_THREAD
+	# マルチキャストの通信は、UDP マルチキャストのリンクがあるときだけ（scouting もこのリンクを使う）
+	select ZENOH_PICO_MULTICAST_TRANSPORT if ZENOH_PICO_LINK_UDP_MULTICAST
+	select ZENOH_PICO_SESSION_CHECK
+	select ZENOH_PICO_TCP_NODELAY
+	# peer（listen）は MROS_Z_MODE_PEER のときだけ。client では使わない
+	select ZENOH_PICO_UNICAST_PEER if MROS_Z_MODE_PEER
+	select ZENOH_PICO_UNICAST_TRANSPORT
+	# Publisher の reliability（best_effort）の指定に要る
+	select ZENOH_PICO_UNSTABLE_API
+	# zenoh-pico は TCP の受信に SO_RCVTIMEO（100 ms）を設定する。Zephyr ではこれが無いと
+	# setsockopt が失敗し（zenoh-pico は無視する）、受信がブロックしたままになる。
+	# 1.9 以降は受信・keepalive・lease が 1 つのスレッドで動くので、ルータが黙ると lease の判定が止まる（mrosz-test#42）
+	select NET_CONTEXT_RCVTIMEO
+	help
+	  Lightweight runtime that lets Zephyr applications talk to ROS 2
+	  (rmw_zenoh) nodes over Zenoh.
+
+if MROS_Z
+
+choice MROS_Z_SESSION_MODE
+	prompt "Zenoh session mode"
+	default MROS_Z_MODE_CLIENT
+
+config MROS_Z_MODE_CLIENT
+	bool "client"
+	help
+	  Connect to MROS_Z_LOCATOR: a Zenoh router, or another board that
+	  listens (MROS_Z_MODE_PEER). The session reconnects after a loss.
+
+config MROS_Z_MODE_PEER
+	bool "peer"
+	help
+	  Listen on MROS_Z_LISTEN_LOCATOR, so that other nodes can connect
+	  to this board without a Zenoh router.
+
+	  Use this on the listening board only, and keep the connecting board
+	  in client mode: zenoh-pico 1.10.2 does not reconnect a locator that
+	  a peer connected to and lost.
+
+endchoice
+
+config MROS_Z_PUBLISHER
+	bool "Publishers"
+	default y
+	select ZENOH_PICO_PUBLICATION
+	help
+	  Publishers (rclcpp::Publisher, mros_z_create_publisher_*).
+	  Also used by action servers (feedback and status) and by parameters
+	  (/parameter_events; without this option it is not published).
+	  Disable the features an application does not use, so that their
+	  code in mros-z and in zenoh-pico is not linked.
+
+config MROS_Z_SUBSCRIPTION
+	bool "Subscriptions"
+	default y
+	select ZENOH_PICO_SUBSCRIPTION
+	help
+	  Subscriptions (rclcpp::Subscription, mros_z_create_subscription_*).
+	  Also used by action clients (feedback and status).
+
+config MROS_Z_SERVICE
+	bool "Service servers"
+	default y
+	select ZENOH_PICO_QUERYABLE
+	help
+	  Service servers (rclcpp::Service, mros_z_create_service_raw).
+	  Also used by action servers. Parameters use them to answer
+	  ros2 param; without this option, parameters still work inside the
+	  application but are not visible from ROS 2.
+
+config MROS_Z_CLIENT
+	bool "Service clients"
+	default y
+	select ZENOH_PICO_QUERY
+	# Server の出入りを、liveliness の Subscriber で受け取る
+	select ZENOH_PICO_SUBSCRIPTION
+	help
+	  Service clients (rclcpp::Client, mros_z_create_client_raw).
+	  Also used by action clients.
+
+config MROS_Z_LOCATOR
+	string "Zenoh locator to connect to"
+	default "" if MROS_Z_MODE_PEER
+	default "tcp/192.168.11.2:7447"
+	help
+	  Locator the node connects to: the zenohd router, or a board built
+	  with MROS_Z_MODE_PEER. The default is only a placeholder. Set it to
+	  the router on your network, e.g.
+	  west build ... -- -DCONFIG_MROS_Z_LOCATOR=\"tcp/<host-ip>:7447\"
+	  In peer mode it is optional and empty by default.
+	  In client mode, an empty locator makes the node find a router or a
+	  peer by multicast scouting (see MROS_Z_SCOUTING_TIMEOUT_MS).
+
+config MROS_Z_LISTEN_LOCATOR
+	string "Zenoh locator to listen on"
+	depends on MROS_Z_MODE_PEER
+	default "tcp/0.0.0.0:7447"
+	help
+	  Locator on which the node accepts connections (one locator).
+
+config MROS_Z_CONNECT_TIMEOUT_MS
+	int "Timeout for the initial connection (milliseconds)"
+	default -1 if MROS_Z_MODE_PEER
+	default 0
+	range -1 2147483647
+	help
+	  How long mros_z_init() retries when MROS_Z_LOCATOR cannot be reached
+	  yet (for example, the listening board starts later).
+	  0: try once and fail. -1: retry without a limit.
+	  In peer mode with a listen locator, the retries run in the background.
+
+config MROS_Z_SCOUTING
+	bool "Find a router or a peer by scouting when the locator is empty"
+	depends on MROS_Z_MODE_CLIENT
+	default y if MROS_Z_LOCATOR = ""
+	select ZENOH_PICO_SCOUTING
+	select ZENOH_PICO_LINK_UDP_MULTICAST
+	# zenoh-pico の UDP マルチキャストのリンクは、UDP ユニキャストのリンクの関数を使う
+	select ZENOH_PICO_LINK_UDP_UNICAST
+	help
+	  Needed only when MROS_Z_LOCATOR (or the locator passed to
+	  mros_z_init()) is empty. It is enabled by default when
+	  MROS_Z_LOCATOR is empty. Without it, an empty locator is an error.
+
+config MROS_Z_SCOUTING_TIMEOUT_MS
+	int "How long one scouting round waits for answers (milliseconds)"
+	default 1000
+	range 1 60000
+	help
+	  Used when MROS_Z_LOCATOR is empty in client mode. zenoh-pico sends a
+	  Scout to udp/224.0.0.224:7446 and connects to the first answer.
+	  The other side must answer scouting: zenohd and ROS 2 nodes do so
+	  only with scouting/multicast/enabled=true. zenoh-pico does not
+	  answer by itself: a board answers only when it is built with
+	  MROS_Z_MODE_PEER and MROS_Z_SCOUTING_ANSWER.
+	  If nothing answers, mros_z_init() scouts again until
+	  MROS_Z_CONNECT_TIMEOUT_MS runs out (0: one round only).
+
+config MROS_Z_SCOUTING_WHAT
+	int "What to look for when scouting"
+	default 3
+	range 1 3
+	help
+	  1: routers only, 2: peers only, 3: routers and peers.
+
+config MROS_Z_SCOUTING_ANSWER
+	bool "Answer scouting, so that others can find this board"
+	depends on MROS_Z_MODE_PEER
+	select NET_IPV4_IGMP
+	help
+	  Receive Scout messages on udp/224.0.0.224:7446 and answer with a
+	  Hello that carries MROS_Z_LISTEN_LOCATOR (0.0.0.0 is replaced by the
+	  address of the board). A board in client mode with an empty
+	  MROS_Z_LOCATOR, zenoh-pico on a PC or a ROS 2 node with multicast
+	  scouting enabled can then find this board without a locator.
+	  zenoh-pico 1.10.2 does not answer scouting by itself.
+
+	  Costs one thread, one UDP socket (count it in CONFIG_NET_MAX_CONN)
+	  and IGMP (one more IPv4 multicast address on the interface).
+
+config MROS_Z_SCOUTING_ANSWER_STACK_SIZE
+	int "Stack size of the scouting answer thread"
+	depends on MROS_Z_SCOUTING_ANSWER
+	default 2048
+
+config MROS_Z_SCOUTING_ANSWER_PRIORITY
+	int "Priority of the scouting answer thread"
+	depends on MROS_Z_SCOUTING_ANSWER
+	default 10
+
+config MROS_Z_RANDOM_ENTITY_ID
+	bool "Start the Zenoh entity IDs at a random number"
+	help
+	  Enable this on a board that connects to another board built with
+	  MROS_Z_MODE_PEER. It is not needed with a Zenoh router.
+
+	  zenoh-pico 1.10.2 numbers the entities of each session from 1, and
+	  the listening side keeps the liveliness tokens of all its peers in
+	  one table indexed by that number, even after a peer is gone. A board
+	  that restarts (or a second board) then reuses a number with another
+	  key, and the listening side closes the connection every time.
+
+	  The tokens of a lost session still stay in the heap of the
+	  listening board (728 bytes per restart with one publisher).
+
+config MROS_Z_DOMAIN_ID
+	int "ROS domain ID"
+	default 0
+
+config MROS_Z_NODE_NAME
+	string "Node name"
+	default "mros_z_node"
+
+config MROS_Z_IPV4_ADDR
+	string "Static IPv4 address of the board (empty: DHCPv4)"
+	default ""
+	depends on NET_IPV4
+	help
+	  Empty (default): the board gets its address by DHCPv4. To give it
+	  the same address every time, reserve one in the DHCP server (your
+	  router).
+	  Otherwise the board uses this address, e.g. "192.168.0.20", and does
+	  not start DHCPv4. Choose one outside the range that the DHCP server
+	  hands out: a conflict with another device is not detected.
+	  This is the address of the board itself, not the one to connect to
+	  (MROS_Z_LOCATOR). See docs/network.md.
+
+config MROS_Z_STATIC_IPV4
+	def_bool MROS_Z_IPV4_ADDR != ""
+
+config MROS_Z_IPV4_NETMASK
+	string "IPv4 netmask used with the static address"
+	depends on MROS_Z_STATIC_IPV4
+	default "255.255.255.0"
+
+config MROS_Z_IPV4_GATEWAY
+	string "IPv4 gateway used with the static address (empty: none)"
+	depends on MROS_Z_STATIC_IPV4
+	default ""
+	help
+	  Needed only to reach hosts outside the subnet of the board.
+
+config MROS_Z_WAIT_NETWORK
+	bool "Wait for the network (IPv4 address) in mros_z_init"
+	default y
+	depends on NET_DHCPV4 || MROS_Z_STATIC_IPV4
+	help
+	  mros_z_init() connects to the network and waits until the board has
+	  an IPv4 address, by DHCPv4 or from MROS_Z_IPV4_ADDR (it returns at
+	  once if the interface already has one). This lets an unmodified
+	  ROS 2 sample, which only calls rclcpp::init(), run as is.
+
+config MROS_Z_NETWORK_TIMEOUT_SEC
+	int "Timeout for the link and the IPv4 address (seconds)"
+	default 60
+
+config MROS_Z_WIFI
+	bool "Connect to a Wi-Fi access point before waiting for the address"
+	depends on WIFI
+	select NET_L2_WIFI_MGMT
+	select WIFI_CREDENTIALS
+	select WIFI_CREDENTIALS_STATIC
+	select WIFI_CREDENTIALS_CONNECT_STORED
+	imply ESP32_WIFI_STA_RECONNECT
+	help
+	  mros_z_platform_network_connect() (also called by mros_z_init() with
+	  MROS_Z_WAIT_NETWORK) connects to the access point first. The SSID and
+	  the password are CONFIG_WIFI_CREDENTIALS_STATIC_SSID and
+	  CONFIG_WIFI_CREDENTIALS_STATIC_PASSWORD. Keep them in a file outside
+	  the repository and pass it with -DEXTRA_CONF_FILE=<file>. They remain
+	  in plain text in the build directory and in the firmware.
+
+config MROS_Z_ZENOH_LEASE_MS
+	int "zenoh-pico transport lease (milliseconds)"
+	default 10000 if MROS_Z_MODE_PEER
+	default 60000
+	range 1000 3600000
+	help
+	  Lease that zenoh-pico announces to the router and uses to decide that
+	  the router is gone (Z_TRANSPORT_LEASE). zenoh-pico uses the smaller of
+	  this value and the router's lease, and closes the session when nothing
+	  is received from the router within it.
+
+	  The rmw_zenoh router (rmw_zenohd) uses lease 60000 ms and keep_alive 2
+	  by default, so it sends a keep-alive only every 30 s. With zenoh-pico's
+	  own default (10000 ms) the session expires and reconnects every
+	  20-30 s (Issue mrosz-test#42). The default here (60000) matches the router.
+
+	  A longer lease also delays the detection of a router that stops
+	  responding: zenoh-pico checks once per lease period whether anything
+	  was received since the previous check, so it takes between one and
+	  two lease periods (60-120 s with the default).
+
+	  The default is 10000 in peer mode, because there is no router. The
+	  connecting board uses the smaller value too. After the other board
+	  restarts, zenoh-pico 1.10.2 keeps polling the old connection without
+	  a pause until the lease expires, and threads of a lower priority
+	  (such as the log output) do not run meanwhile.
+
+	  mros-z passes it to zenoh-pico as the default of
+	  CONFIG_ZENOH_PICO_TRANSPORT_LEASE. Set only this option; the build
+	  stops if the two differ (see CMakeLists.txt).
+
+config MROS_Z_MAX_PUBLISHERS
+	int "Maximum number of publishers"
+	default 6
+	range 1 32
+
+config MROS_Z_MAX_SUBSCRIPTIONS
+	int "Maximum number of subscriptions"
+	default 4
+	range 1 32
+
+config MROS_Z_MAX_SERVICES
+	int "Maximum number of service servers"
+	default 10
+	range 1 32
+	help
+	  Parameters use 6 of them (get/set/list/describe ... services), and
+	  a /parameter_events publisher is added to MROS_Z_MAX_PUBLISHERS.
+
+config MROS_Z_MAX_PENDING_REQUESTS
+	int "Maximum number of service requests held at once"
+	default 4
+	range 1 32
+	help
+	  A request is held from its arrival until the response is sent.
+	  When the limit is reached, further requests are dropped (the client times out).
+
+config MROS_Z_MAX_CLIENTS
+	int "Maximum number of service clients"
+	default 4
+	range 1 32
+
+config MROS_Z_MAX_PENDING_CALLS
+	int "Maximum number of service calls waiting for a response"
+	default 4
+	range 1 32
+
+config MROS_Z_TRANSIENT_LOCAL
+	bool "Transient local durability (QoS)"
+	select ZENOH_PICO_ADVANCED_PUBLICATION
+	select ZENOH_PICO_ADVANCED_SUBSCRIPTION
+	# zenoh-pico の advanced な Publisher / Subscriber は、過去分のやり取りに query と queryable を使う
+	select ZENOH_PICO_QUERY
+	select ZENOH_PICO_QUERYABLE
+	# zenoh-pico 1.10.2 の api/advanced_publisher.c は、matching の関数を #if なしで呼ぶ
+	select ZENOH_PICO_MATCHING
+	help
+	  Support QoS().transient_local(): a publisher keeps the last messages
+	  and gives them to subscriptions that join later, and a subscription
+	  asks for them. Without this option, creating such a publisher or
+	  subscription fails.
+
+config MROS_Z_KEEP_ALL_DEPTH
+	int "Depth used for the KeepAll history (QoS)"
+	default 64
+	range 1 1024
+	help
+	  KeepAll has no limit in ROS 2. Here the queue is limited to this
+	  depth to protect the heap; older messages are dropped beyond it.
+
+config MROS_Z_THREADS
+	bool "Worker threads for MultiThreadedExecutor and std::thread"
+	depends on CPP && !SMP
+	help
+	  A small fixed pool of threads, used by
+	  rclcpp::executors::MultiThreadedExecutor and by a std::thread for
+	  unmodified ROS 2 samples (the Zephyr SDK toolchain has none).
+	  It requires CONFIG_TIMESLICING=n.
+
+if MROS_Z_THREADS
+
+config MROS_Z_MAX_THREADS
+	int "Number of worker threads"
+	default 2
+	range 1 7
+	help
+	  MultiThreadedExecutor uses these and the thread that calls spin().
+	  While it spins, the workers it uses are not available to std::thread.
+
+config MROS_Z_THREAD_STACK_SIZE
+	int "Stack size of each worker thread"
+	default 8192
+
+endif # MROS_Z_THREADS
+
+module = MROS_Z
+module-str = mros-z
+source "subsys/logging/Kconfig.template.log_config"
+
+endif # MROS_Z
+
+# zenoh-pico の lease の既定を、mros-z の設定にする（上の MROS_Z_ZENOH_LEASE_MS を参照）
+config ZENOH_PICO_TRANSPORT_LEASE
+	default MROS_Z_ZENOH_LEASE_MS if MROS_Z
+
+# peer は待ち受けのソケットと、つないできた相手ごとの TCP の接続を使う。scouting に返事をするときは
+# UDP のソケットも 1 つ使う。IPv6 を無効にすると、Zephyr の既定は 4 になって足りないので、8 にする
+config NET_MAX_CONN
+	default 8 if MROS_Z_MODE_PEER
+
+# ESP32 の Wi-Fi ドライバは、AP につながると自分で DHCP を始める。固定のアドレスを使うときは止める
+config ESP32_WIFI_STA_AUTO_DHCPV4
+	default n if MROS_Z_STATIC_IPV4

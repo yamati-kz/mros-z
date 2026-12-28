@@ -1,0 +1,150 @@
+name: CI
+
+# ビルドチェックのための CI（mrosz-test#8）
+#   host-test    : PC 上のテスト（Zephyr 不要）と、生成ヘッダが最新かの確認
+#   zephyr-build : サンプル（pub_image を除く）を nucleo_h743zi 向けに、代表のサンプルを各メーカのボード
+#                  （Espressif、NXP、Renesas）向けにビルドできるか確認する（実機は使わない）
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  host-test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Host tests (g++ / python3)
+        run: sh tests/host/run.sh
+
+  zephyr-build:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        sample:
+          - cpp_check
+          - pub_string
+          - sub_string
+          - echoback_string
+          - echoreply_string
+          - echoreply_wstring
+          - pub_long_string_sub_crc
+          - pub_float32
+          - sub_uint16
+          - pub_twist
+          - mturtle_teleop
+          - sub_pose
+          - pub_imu
+          - sub_imu
+          - service_add_two_ints
+          - client_add_two_ints
+          - action_fibonacci
+          - action_client_fibonacci
+          - executor
+          - multi_threaded_executor
+          - qos
+          - parameter_cpp
+          - ros2_talker
+          - ros2_listener
+          - ros2_action_server
+          - ros2_action_server_not_composable
+        include:
+          # C の API（mros_z.h）のビルド確認
+          - sample: c_api
+            dir: tests/zephyr
+          # ルータなしの設定（mrosz-test#12）のビルド確認。"./" は、上の sub_string と別のジョブにするため
+          - sample: ./sub_string
+            args: -DCONFIG_MROS_Z_MODE_PEER=y -DCONFIG_MROS_Z_RANDOM_ENTITY_ID=y
+          # peer のボードが scouting に返事をする設定（mrosz-test#63）のビルド確認
+          - sample: ./sub_string/
+            args: -DCONFIG_MROS_Z_MODE_PEER=y -DCONFIG_MROS_Z_SCOUTING_ANSWER=y
+          # locator を空にして scouting で探す設定（mrosz-test#12）のビルド確認
+          - sample: ./pub_string
+            args: "'-DCONFIG_MROS_Z_LOCATOR=\"\"' -DCONFIG_MROS_Z_CONNECT_TIMEOUT_MS=-1"
+          # ボード側で IP アドレスを固定する設定（docs/network.md）のビルド確認
+          - sample: ./pub_string/
+            args: "'-DCONFIG_MROS_Z_IPV4_ADDR=\"192.0.2.10\"' '-DCONFIG_MROS_Z_IPV4_GATEWAY=\"192.0.2.1\"'"
+          # ESP32-S3 + Wi-Fi。SSID は見本のダミー値。Espressif の Wi-Fi の blob は取得しない
+          # （BUILD_ONLY_NO_BLOBS。コンパイルの確認だけで、できたファームは動かない）
+          - sample: esp32s3_wifi_sample
+            board: esp32s3_devkitc/esp32s3/procpu
+            toolchain: xtensa-espressif_esp32s3_zephyr-elf
+            # EXTRA_CONF_FILE の相対パスは、サンプルのディレクトリが基準
+            args: -DEXTRA_CONF_FILE=wifi.conf.example -DCONFIG_BUILD_ONLY_NO_BLOBS=y
+          # 各メーカの代表のボード。Topic の送信と受信、Service の 3 つで、platform/boards/<メーカ>/Kconfig を確かめる
+          # sample を "workspace/..." と書くのは、上の nucleo_h743zi 向けと別のジョブにするため。
+          # 上の matrix に board を足すと、ジョブ名が変わり、main の必須チェック（ルールセット）に合わなくなる
+          # Espressif（ESP32-S3、Wi-Fi）。受信は、上の esp32s3_wifi_sample で確認している
+          - sample: workspace/pub_string
+            dir: .
+            board: esp32s3_devkitc/esp32s3/procpu
+            toolchain: xtensa-espressif_esp32s3_zephyr-elf
+            args: -DEXTRA_CONF_FILE=../esp32s3_wifi_sample/wifi.conf.example -DCONFIG_BUILD_ONLY_NO_BLOBS=y
+          - sample: workspace/service_add_two_ints
+            dir: .
+            board: esp32s3_devkitc/esp32s3/procpu
+            toolchain: xtensa-espressif_esp32s3_zephyr-elf
+            args: -DEXTRA_CONF_FILE=../esp32s3_wifi_sample/wifi.conf.example -DCONFIG_BUILD_ONLY_NO_BLOBS=y
+          # NXP（FRDM-MCXN947、Ethernet）
+          - sample: workspace/pub_string
+            dir: .
+            board: frdm_mcxn947/mcxn947/cpu0
+          - sample: workspace/sub_string
+            dir: .
+            board: frdm_mcxn947/mcxn947/cpu0
+          - sample: workspace/service_add_two_ints
+            dir: .
+            board: frdm_mcxn947/mcxn947/cpu0
+          # Renesas（EK-RA8M1、Ethernet）
+          - sample: workspace/pub_string
+            dir: .
+            board: ek_ra8m1
+          - sample: workspace/sub_string
+            dir: .
+            board: ek_ra8m1
+          - sample: workspace/service_add_two_ints
+            dir: .
+            board: ek_ra8m1
+    steps:
+      # west.yml の self.path が mros-z なので、この名前のディレクトリへ取得する
+      - name: Checkout mros-z
+        uses: actions/checkout@v4
+        with:
+          path: mros-z
+
+      # ros2_* のサンプルがソースを直接参照する、ROS 2 公式サンプル
+      - name: Checkout ros2/examples (jazzy)
+        if: startsWith(matrix.sample, 'ros2_')
+        uses: actions/checkout@v4
+        with:
+          repository: ros2/examples
+          ref: jazzy
+          path: ros2_examples
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # west init -l / west update / Python 依存 / Zephyr SDK をまとめて用意する
+      - name: Setup Zephyr (west workspace + SDK)
+        uses: zephyrproject-rtos/action-zephyr-setup@v1
+        with:
+          app-path: mros-z
+          toolchains: ${{ matrix.toolchain || 'arm-zephyr-eabi' }}
+          sdk-version: 1.0.1
+
+      - name: Build ${{ matrix.sample }} (${{ matrix.board || 'nucleo_h743zi' }})
+        run: |
+          west build -b ${{ matrix.board || 'nucleo_h743zi' }} -p always \
+            mros-z/${{ matrix.dir || 'workspace' }}/${{ matrix.sample }} -- \
+            -DROS2_EXAMPLES_DIR=${{ github.workspace }}/ros2_examples ${{ matrix.args }}
